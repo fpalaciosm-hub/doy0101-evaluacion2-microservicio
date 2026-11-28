@@ -23,9 +23,16 @@ Para garantizar la estabilidad del microservicio en producción, el equipo tomar
   * *Decisión:* Si el tiempo de compilación y subida a producción duplica su promedio habitual (sobre los 8 minutos), se iniciará una revisión del almacenamiento en caché del Dockerfile multi-etapa.
 
 ---
+## 3. Conclusiones y Reflexiones Individuales Obligatorias
 
-## 3. Conclusiones y Reflexiones Individuales Obligatorias (Sin Uso de IA)
-*[REPLICA ESTE APARTADO CON LAS PALABRAS PROPIAS DE CADA INTEGRANTE]*
+### Reflexión Individual: Felipe Palacios
 
-* **Reflexión Integrante 1 (Tu Nombre):** Durante este encargo, aprendí la importancia de la observabilidad y cómo la instrumentación en Python nos permite anteponernos a fallas críticas en entornos de producción simulados utilizando métricas en tiempo real.
-* **Reflexión Integrante 2 (Nombre Compañero):** En esta entrega profundicé en la automatización de la seguridad y el diseño de políticas estrictas que frenen el pipeline para proteger la infraestructura en la nube.
+En este módulo aprendí que la observabilidad en DevOps no es solo medir si un sistema funciona, a través de sus logs, métricas y trazas para anticiparnos a los problemas. Respecto al desafío práctico, programar el freno automático del pipeline para detener el despliegue al detectar la AWS_SECRET_KEY expuesta en app.py me pareció una de las partes más complicadas. Fue bueno ver cómo la teoría de DevSecOps se vuelve real, convirtiendo al pipeline en un filtro que ataja el error humano antes de que sea tarde. En el mundo real, una sola clave filtrada en producción puede abrirle la puerta a atacantes, generar costos en la nube y arruinar la reputación de una empresa, por lo que automatizar este bloqueo es vital para proteger la infraestructura desde el primer minuto.
+
+
+
+## Declaración del Uso de Inteligencia Artificial (IA)
+En conformidad con los lineamientos de la institución, se declara que se utilizó asistencia de Inteligencia Artificial de manera ética como herramienta de apoyo. Su uso se limitó a la optimización de la estructura del pipeline de CI/CD (GitHub Actions), la revisión de la sintaxis del código y el diseño metodológico de la lista de verificación para el aseguramiento de la calidad de este informe. Todos los análisis técnicos, lógicas de negocio, configuraciones del microservicio y conclusiones presentadas son de autoría exclusiva del equipo.
+
+
+
