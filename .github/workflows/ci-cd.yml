@@ -48,16 +48,18 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Push Image to Docker Hub
-        if: github.event_name == 'pull_request' && github.base_ref == 'main'
-        run: |
-          docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/doy0101-microservicio:latest .
-          docker push ${{ secrets.DOCKERHUB_USERNAME }}/doy0101-microservicio:latest
+          # 1. Escaneo de Dependencias y Secretos con Snyk
+      - name: Run Snyk to check for vulnerabilities
+        uses: snyk/actions/python@master
+        continue-on-error: true # <-- AGREGA ESTO
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
-      # 5. Despliegue Simulado Continuo a Kubernetes e Istio
-      - name: Deploy to Kubernetes Simulado
+      # 2. Análisis Estático de Código con SonarQube
+      - name: SonarQube Scan
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
-        run: |
-          echo "Configurando entorno Kubernetes..."
-          echo "Aplicando k8s/deployment.yaml y k8s/service.yaml"
-          echo "Aplicando mallas de servicio con Istio..."
+        uses: sonarsource/sonarqube-scan-action@master
+        continue-on-error: true # <-- AGREGA ESTO
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
