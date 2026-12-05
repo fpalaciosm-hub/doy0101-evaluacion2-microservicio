@@ -1,69 +1,63 @@
-name: CI/CD Pipeline DevOps
+name: DevOps Final Pipeline
 
 on:
   push:
-    branches: [ main ]
+    branches: [ develop ]
   pull_request:
     branches: [ main ]
 
 jobs:
-  # --- Etapa de Pruebas Unitarias (EP2 heredado) ---
-  test:
-    name: Run Unit Tests
+  quality-and-security:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout Code
-      uses: actions/checkout@v4
+      - name: Checkout de código
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
 
-    - name: Set up Python
-      uses: actions/setup-python@v5
-      with:
-        python-with: '3.11'
+      # 1. Escaneo de Dependencias y Secretos con Snyk
+      - name: Run Snyk to check for vulnerabilities
+        uses: snyk/actions/python@master
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
-    - name: Install Dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
+      # 2. Análisis Estático de Código con SonarQube
+      - name: SonarQube Scan
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        uses: sonarsource/sonarqube-scan-action@master
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
 
-    - name: Execute Tests with Pytest
-      run: |
-        pytest test_app.py --doctest-modules
-
-  # --- Etapa de Calidad y Cumplimiento Normativo (IE5 - 20% / IE6 - 20%) ---
-  security_and_quality:
-    name: Security Audit and Quality Gate
-    needs: test # Solo corre si los tests unitarios pasan exitosamente
+  build-and-deploy:
+    needs: quality-and-security
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout Code
-      uses: actions/checkout@v4
+      - name: Checkout de código
+        uses: actions/checkout@v3
 
-    - name: Grant Execute Permissions to Script
-      run: chmod +x ./audit/security-check.sh
+      # 3. Construcción y Testeo dentro de Docker
+      - name: Build image and run unit tests
+        run: docker build --target builder -t microservicio:test .
 
-    - name: Run Custom Secrets Audit
-      # Este paso gatilla el script personalizado. Si detecta fallas, frena todo el flujo aquí (IE6)
-      run: ./audit/security-check.sh
+      # 4. Publicación en Docker Hub
+      - name: Login to Docker Hub
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-    - name: SonarQube Quality Gate Simulation
-      run: |
-        echo "🔍 Analizando calidad de código mediante métricas institucionales..."
-        echo "📊 Verificando umbral de cobertura mínimo y deuda técnica..."
-        echo "✅ Código aprobado por la política corporativa."
+      - name: Push Image to Docker Hub
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: |
+          docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/doy0101-microservicio:latest .
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/doy0101-microservicio:latest
 
-  # --- Etapa de Despliegue Automatizado en la Nube (IE2 - 20%) ---
-  deploy_to_aws:
-    name: Continuous Deployment to AWS EKS
-    needs: security_and_quality # Compilado secuencial: frena automáticamente si la auditoría falla (IE6)
-    runs-on: ubuntu-latest
-    steps:
-    - name: Checkout Code
-      uses: actions/checkout@v4
-
-    - name: AWS Cloud Deployment Simulation
-      run: |
-        echo "🚀 Iniciando conexión segura con AWS clúster..."
-        echo "📦 Aplicando manifiestos de la carpeta k8s/ de forma declarativa..."
-        echo "🐳 kubectl apply -f k8s/deployment.yaml"
-        echo "🔌 kubectl apply -f k8s/service.yaml"
-        echo "🎉 ¡Despliegue simulado en Amazon EKS finalizado con éxito!"
+      # 5. Despliegue Simulado Continuo a Kubernetes e Istio
+      - name: Deploy to Kubernetes Simulado
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: |
+          echo "Configurando entorno Kubernetes..."
+          echo "Aplicando k8s/deployment.yaml y k8s/service.yaml"
+          echo "Aplicando mallas de servicio con Istio..."
