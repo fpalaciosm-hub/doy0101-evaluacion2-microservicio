@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: microservice
-        image: tu-usuario-dockerhub/doy0101-microservicio:latest
+        image: fpalaciosm-hub/doy0101-microservicio:latest
         ports:
         - containerPort: 5000
         resources:
