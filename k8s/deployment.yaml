@@ -1,34 +1,28 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: microservicio-python
-  namespace: default
+  name: python-microservice
   labels:
-    app: microservicio-python
+    app: python-app
 spec:
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
-      app: microservicio-python
+      app: python-app
   template:
     metadata:
       labels:
-        app: microservicio-python
-      annotations:
-        # Estas anotaciones le indican a Prometheus que autodescubra el pod y lea la ruta /metrics
-        prometheus.io/scrape: "true"
-        prometheus.io/path: "/metrics"
-        prometheus.io/port: "5000"
+        app: python-app
     spec:
       containers:
-      - name: microservicio-python
-        image: ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}://
+      - name: microservice
+        image: tu-usuario-dockerhub/doy0101-microservicio:latest
         ports:
         - containerPort: 5000
         resources:
-          limits:
-            cpu: "500m"
-            memory: "512Mi"
           requests:
-            cpu: "250m"
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "300m"
             memory: "256Mi"
